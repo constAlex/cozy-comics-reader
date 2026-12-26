@@ -1,5 +1,5 @@
-// Writes sample .cbz files to samples/, drawing every page from scratch.
-import { mkdirSync, writeFileSync } from 'node:fs'
+// Writes sample .cbz and .cbr files to samples/, drawing every page from scratch.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 import { Uint8ArrayReader, Uint8ArrayWriter, ZipWriter, configure } from '@zip.js/zip.js'
 
@@ -82,6 +82,65 @@ async function cbz(name, pages, extra = []) {
   console.log(`samples/${name}.cbz`)
 }
 
+/** CRC-checked RAR header block: RAR4 uses the low 16 bits, RAR5 all 32. */
+function rar4(pages, { encrypted = false } = {}) {
+  const block = (type, flags, rest, data = Buffer.alloc(0)) => {
+    const h = Buffer.alloc(7 + rest.length)
+    h[2] = type
+    h.writeUInt16LE(flags, 3)
+    h.writeUInt16LE(h.length, 5)
+    rest.copy(h, 7)
+    h.writeUInt16LE(crc32(h.subarray(2)) & 0xffff)
+    return Buffer.concat([h, data])
+  }
+  const files = pages.map(([path, data]) => {
+    const name = Buffer.from(path)
+    const f = Buffer.alloc(25)
+    f.writeUInt32LE(data.length, 0)
+    f.writeUInt32LE(data.length, 4)
+    f[8] = 3 // made on Unix
+    f.writeUInt32LE(crc32(data), 9)
+    f.writeUInt32LE(0x5a000000, 13)
+    f[17] = 20
+    f[18] = 0x30 // stored
+    f.writeUInt16LE(name.length, 19)
+    f.writeUInt32LE(0o100644, 21)
+    return block(0x74, 0x8000 | (encrypted ? 4 : 0), Buffer.concat([f, name]), data)
+  })
+  return Buffer.concat([Buffer.from('Rar!\x1a\x07\x00', 'latin1'), block(0x73, 0, Buffer.alloc(6)), ...files, block(0x7b, 0x4000, Buffer.alloc(0))])
+}
+
+function rar5(pages) {
+  const vint = (n) => {
+    const out = []
+    do {
+      out.push((n & 0x7f) | (n > 0x7f ? 0x80 : 0))
+      n >>>= 7
+    } while (n)
+    return Buffer.from(out)
+  }
+  const block = (body, data = Buffer.alloc(0)) => {
+    const sized = Buffer.concat([vint(body.length), body])
+    const crc = Buffer.alloc(4)
+    crc.writeUInt32LE(crc32(sized))
+    return Buffer.concat([crc, sized, data])
+  }
+  const files = pages.map(([path, data]) => {
+    const name = Buffer.from(path)
+    const crc = Buffer.alloc(4)
+    crc.writeUInt32LE(crc32(data))
+    // type 2 = file, flag 2 = data follows, file flag 4 = has CRC, compression 0 = stored, OS 1 = Unix
+    const head = [2, 2, data.length, 4, data.length, 0o100644].map(vint)
+    return block(Buffer.concat([...head, crc, vint(0), vint(1), vint(name.length), name]), data)
+  })
+  return Buffer.concat([Buffer.from('Rar!\x1a\x07\x01\x00', 'latin1'), block(Buffer.from([1, 0, 0])), ...files, block(Buffer.from([5, 0, 0]))])
+}
+
+function save(name, data) {
+  writeFileSync(`samples/${name}`, data)
+  console.log(`samples/${name}`)
+}
+
 const make = (count, tint, size = () => [800, 1200]) =>
   Array.from({ length: count }, (_, i) => [`page${i + 1}.png`, page(i + 1, ...size(i + 1), tint)])
 
@@ -98,3 +157,11 @@ broken[2][1] = Buffer.from('not a picture')
 await cbz('One Bad Page', broken)
 await cbz('No Pictures', [['readme.txt', Buffer.from('hello')]])
 writeFileSync('samples/Damaged.cbz', Buffer.from('PK\x03\x04 this is not really a zip file'))
+
+// Out of order on purpose, with a file that is not a page.
+const shuffled = (pages) => [['info.txt', Buffer.from('hi')], ...pages.slice(4), ...pages.slice(0, 4)]
+save('Harbor Lights (RAR4).cbr', rar4(shuffled(make(14, 240))))
+save('Harbor Lights (RAR5).cbr', rar5(shuffled(make(14, 60).map(([p, d]) => [`Été/${p}`, d]))))
+save('Locked.cbr', rar4(make(2, 0), { encrypted: true }))
+save('Cut Short.cbr', rar5(make(6, 150)).subarray(0, 4500))
+save('Really a ZIP.cbr', readFileSync('samples/Wide Skies.cbz'))

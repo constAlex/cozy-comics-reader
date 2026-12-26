@@ -24,5 +24,7 @@ function offline() {
 
 export default defineConfig({
   plugins: [svelte(), offline()],
+  worker: { format: 'es' },
+  optimizeDeps: { exclude: ['libarchive.js'] }, // keeps its .wasm file findable in dev
   server: { port: 5173, strictPort: true },
 })

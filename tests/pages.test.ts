@@ -18,6 +18,7 @@ test('keeps only real page images', () => {
 
 test('makes a title from the file name', () => {
   expect(titleFromFileName('Moon_Fox__01.cbz')).toBe('Moon Fox 01')
+  expect(titleFromFileName('Moon Fox 02.CBR')).toBe('Moon Fox 02')
 })
 
 test('spreads: cover alone, then pairs', () => {

@@ -36,6 +36,6 @@ export function compareTitles(a: string, b: string): number {
 }
 
 export function titleFromFileName(name: string): string {
-  const base = name.replace(/\.(cbz|zip)$/i, '')
+  const base = name.replace(/\.(cbz|cbr|zip|rar)$/i, '')
   return base.replace(/_/g, ' ').replace(/\s+/g, ' ').trim() || name
 }

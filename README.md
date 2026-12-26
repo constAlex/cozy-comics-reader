@@ -1,6 +1,6 @@
 # Comics Reader
 
-A cozy reader for `.cbz` comics that runs in your browser. Everything stays on your Mac.
+A cozy reader for `.cbz` and `.cbr` comics that runs in your browser. Everything stays on your Mac.
 
 ## Open it
 
@@ -11,7 +11,7 @@ git clone https://github.com/constAlex/cozy-comics-reader.git
 ```
 
 Double-click **Comics Reader.command**. It needs [Node.js](https://nodejs.org) and builds the app the first time.
-Your browser opens `http://localhost:4817`. Drop `.cbz` files on the page to add them.
+Your browser opens `http://localhost:4817`. Drop `.cbz` or `.cbr` files on the page to add them.
 
 To keep it in the Dock, open that address in Safari and choose **File → Add to Dock**, or use **Install** in Chrome's
 address bar. After the first visit it also opens without the launcher running.
@@ -21,7 +21,8 @@ address bar. After the first visit it also opens without the launcher running.
 - Added comics are copied into the browser. The original files are never changed.
 - The library belongs to one browser and to the address `localhost:4817`. It does not sync, and clearing that
   browser's site data removes it. Safari may clear it after a week without use unless the app is in the Dock.
-- Only `.cbz` works, not `.cbr`.
+- A `.cbr` is repacked once when you add it, without changing the pictures, so reading is as fast as with `.cbz`.
+- Password-protected and multi-part archives do not work.
 
 ## Shortcuts
 
@@ -48,6 +49,12 @@ npm test         # unit tests
 npm run check    # type checks
 npm run samples  # writes sample comics to samples/
 ```
+
+## Built with
+
+[Svelte](https://svelte.dev), [zip.js](https://github.com/gildas-lormeau/zip.js) and
+[libarchive.js](https://github.com/nika-begiashvili/libarchivejs), which reads RAR files with
+[libarchive](https://www.libarchive.org). Each keeps its own open-source license.
 
 ## License
 

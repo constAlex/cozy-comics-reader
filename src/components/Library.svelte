@@ -119,7 +119,7 @@
 <input
   bind:this={picker}
   type="file"
-  accept=".cbz"
+  accept=".cbz,.cbr"
   multiple
   hidden
   onchange={() => {
@@ -178,7 +178,7 @@
     <div class="empty">
       <span class="book"><Icon name="book" size={64} /></span>
       <h2>Your shelf is empty</h2>
-      <p>Drop .cbz files anywhere on this page, or choose them from your Mac. They stay in this browser.</p>
+      <p>Drop .cbz or .cbr files anywhere on this page, or choose them from your Mac. They stay in this browser.</p>
       <button class="btn primary" onclick={() => picker.click()}><Icon name="plus" size={17} /> Add comics</button>
     </div>
   {:else if loaded}

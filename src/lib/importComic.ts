@@ -2,14 +2,17 @@ import { Archive, ComicError } from './cbz'
 import { addComic } from './db'
 import { readImageSize, shrink } from './imageSize'
 import { titleFromFileName } from './pages'
+import { isRar, rarToZip } from './rar'
 import { settings } from './settings.svelte'
 import type { Comic, PageSize } from './types'
 
 export async function importComic(file: File, onProgress: (share: number) => void): Promise<Comic> {
-  if (/\.cbr$/i.test(file.name)) throw new ComicError('is a .cbr file. Only .cbz files work here.')
-  if (!/\.(cbz|zip)$/i.test(file.name)) throw new ComicError('is not a .cbz file.')
+  if (!/\.(cbz|cbr|zip|rar)$/i.test(file.name)) throw new ComicError('is not a .cbz or .cbr file.')
 
-  const archive = await Archive.open(file)
+  // Go by the contents: plenty of .cbr files are really ZIPs, and the other way round.
+  const rar = await isRar(file)
+  const packed = rar ? await rarToZip(file, (share) => onProgress(share / 2)) : file
+  const archive = await Archive.open(packed)
   try {
     const sizes: (PageSize | null)[] = []
     let cover: Blob | null = null
@@ -22,7 +25,8 @@ export async function importComic(file: File, onProgress: (share: number) => voi
         sizes.push(null) // one bad page should not reject the whole comic
       }
       if (i === 0 && blob) cover = await shrink(blob, 480)
-      onProgress((i + 1) / archive.count)
+      const share = (i + 1) / archive.count
+      onProgress(rar ? 0.5 + share / 2 : share)
     }
     if (sizes.every((s) => s === null)) throw new ComicError('is damaged: none of its pages can be opened.')
 
@@ -43,7 +47,7 @@ export async function importComic(file: File, onProgress: (share: number) => voi
       fit: settings.fit,
     }
     try {
-      await addComic(comic, file, cover)
+      await addComic(comic, packed, cover)
     } catch (e) {
       if (e instanceof DOMException && e.name === 'QuotaExceededError') {
         throw new ComicError('did not fit: the browser has run out of storage. Remove a comic or free up disk space.')

@@ -1,7 +1,7 @@
 {
   "name": "Comics Reader",
   "short_name": "Comics",
-  "description": "A cozy reader for .cbz comics",
+  "description": "A cozy reader for .cbz and .cbr comics",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#241a13",

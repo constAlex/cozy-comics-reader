@@ -13,15 +13,12 @@ export class Archive {
   ) {}
 
   static async open(file: Blob): Promise<Archive> {
-    const magic = new TextDecoder('latin1').decode(await file.slice(0, 4).arrayBuffer())
-    if (magic === 'Rar!') throw new ComicError('is a RAR archive, not a ZIP. Only .cbz files work here.')
-
     const zip = new ZipReader(new BlobReader(file))
     let all
     try {
       all = await zip.getEntries()
     } catch {
-      throw new ComicError('is damaged or is not a real .cbz file.')
+      throw new ComicError('is damaged or is not a real comic file.')
     }
     const entries = all
       .filter((e): e is FileEntry => !e.directory && isPage(e.filename))
