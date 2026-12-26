@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+.claude
+.env*
+*.log
+
+# Never commit comics: they are usually someone's copyrighted work.
+samples
+*.cbz
+*.cbr
+*.cb7
+*.zip
+*.pdf

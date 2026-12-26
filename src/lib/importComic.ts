@@ -1,0 +1,57 @@
+import { Archive, ComicError } from './cbz'
+import { addComic } from './db'
+import { readImageSize, shrink } from './imageSize'
+import { titleFromFileName } from './pages'
+import { settings } from './settings.svelte'
+import type { Comic, PageSize } from './types'
+
+export async function importComic(file: File, onProgress: (share: number) => void): Promise<Comic> {
+  if (/\.cbr$/i.test(file.name)) throw new ComicError('is a .cbr file. Only .cbz files work here.')
+  if (!/\.(cbz|zip)$/i.test(file.name)) throw new ComicError('is not a .cbz file.')
+
+  const archive = await Archive.open(file)
+  try {
+    const sizes: (PageSize | null)[] = []
+    let cover: Blob | null = null
+    for (let i = 0; i < archive.count; i++) {
+      let blob: Blob | null = null
+      try {
+        blob = await archive.page(i)
+        sizes.push(await readImageSize(blob))
+      } catch {
+        sizes.push(null) // one bad page should not reject the whole comic
+      }
+      if (i === 0 && blob) cover = await shrink(blob, 480)
+      onProgress((i + 1) / archive.count)
+    }
+    if (sizes.every((s) => s === null)) throw new ComicError('is damaged: none of its pages can be opened.')
+
+    const comic: Comic = {
+      id: crypto.randomUUID(),
+      title: titleFromFileName(file.name),
+      fileName: file.name,
+      fileSize: file.size,
+      addedAt: Date.now(),
+      lastReadAt: 0,
+      sizes,
+      page: 0,
+      offset: 0,
+      atEnd: false,
+      finished: false,
+      mode: settings.mode,
+      rtl: false,
+      fit: settings.fit,
+    }
+    try {
+      await addComic(comic, file, cover)
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'QuotaExceededError') {
+        throw new ComicError('did not fit: the browser has run out of storage. Remove a comic or free up disk space.')
+      }
+      throw new ComicError('could not be saved in the browser.')
+    }
+    return comic
+  } finally {
+    archive.close()
+  }
+}
