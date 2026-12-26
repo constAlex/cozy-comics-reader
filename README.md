@@ -1,16 +1,53 @@
 # Comics Reader
 
-A cozy reader for `.cbz` and `.cbr` comics that runs in your browser. Your comics stay on your Mac.
+A cozy reader for `.cbz` and `.cbr` comics, as a Mac app or in your browser. Your comics stay on your Mac.
 
-## Open it
+## Install the Mac app
 
-Get a copy first:
+There is no ready-made download. You build the app on your own Mac, which takes a few commands in Terminal.
+
+**You need** macOS 14 or later, [Node.js](https://nodejs.org), and Apple's Command Line Tools. If you don't have the tools,
+install them with:
+
+```bash
+xcode-select --install
+```
+
+**1. Get the code**
 
 ```bash
 git clone https://github.com/constAlex/cozy-comics-reader.git
+cd cozy-comics-reader
 ```
 
-Double-click **Comics Reader.command**. It needs [Node.js](https://nodejs.org) and builds the app the first time.
+**2. Build the app**
+
+```bash
+npm install
+npm run app
+```
+
+**3. Move it to Applications**
+
+```bash
+open release
+```
+
+Drag **Comics Reader** from that folder to your Applications folder, then open it like any other app. It works offline, with
+no server or browser, and you can delete the code folder if you like.
+
+**To open a comic**, drop it on the window, or right-click it in Finder and choose **Open With → Comics Reader**. To open
+comics with a double-click, select one in Finder, press Cmd+I, choose Comics Reader under **Open with** and click
+**Change All**. Do this once for `.cbz` and once for `.cbr`.
+
+**To update**, quit the app, run `git pull` in the code folder, repeat steps 2 and 3, and choose **Replace**. Your library is
+kept.
+
+## Or use it in the browser
+
+Get the code as in step 1. You need Node.js, but not Apple's tools.
+
+Double-click **Comics Reader.command**. It builds the reader the first time.
 Your browser opens `http://localhost:4817`. Drop `.cbz` or `.cbr` files on the page to add them.
 
 To keep it in the Dock, open that address in Safari and choose **File → Add to Dock**, or use **Install** in Chrome's
@@ -18,9 +55,10 @@ address bar. After the first visit it also opens without the launcher running.
 
 ## Your library
 
-- Added comics are copied into the browser. The original files are never changed.
-- The library belongs to one browser and to the address `localhost:4817`. It does not sync, and clearing that
-  browser's site data removes it. Safari may clear it after a week without use unless the app is in the Dock.
+- Added comics are copied into the app or browser. The original files are never changed.
+- The Mac app and each browser have their own separate library. They do not sync.
+- In a browser, the library belongs to the address `localhost:4817`, and clearing that browser's site data removes it.
+  Safari may clear it after a week without use unless the app is in the Dock.
 - A `.cbr` is repacked once when you add it, without changing the pictures, so reading is as fast as with `.cbz`.
 - Password-protected and multi-part archives do not work.
 
@@ -66,6 +104,7 @@ The app connects to archive.org only after you press **Show free comics**. Searc
 npm run dev      # live-reloading version on port 5173, with its own separate library
 npm test         # unit tests
 npm run check    # type checks
+npm run app      # builds the Mac app into release/
 npm run samples  # writes sample comics to samples/
 ```
 
