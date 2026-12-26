@@ -17,7 +17,7 @@
   import Popover from './Popover.svelte'
   import ThemePicker from './ThemePicker.svelte'
 
-  let { onopen }: { onopen: (id: string) => void } = $props()
+  let { onopen, onfind }: { onopen: (id: string) => void; onfind: () => void } = $props()
 
   let comics = $state.raw<Comic[]>([])
   let loaded = $state(false)
@@ -145,6 +145,7 @@
       {/if}
       <Popover icon="theme" label="Theme"><ThemePicker /></Popover>
       {#if comics.length}
+        <button class="btn" onclick={onfind}>Find free comics</button>
         <button class="btn primary" onclick={() => picker.click()}><Icon name="plus" size={17} /> Add comics</button>
       {/if}
     </div>
@@ -180,6 +181,7 @@
       <h2>Your shelf is empty</h2>
       <p>Drop .cbz or .cbr files anywhere on this page, or choose them from your Mac. They stay in this browser.</p>
       <button class="btn primary" onclick={() => picker.click()}><Icon name="plus" size={17} /> Add comics</button>
+      <button class="btn second" onclick={onfind}>Find free comics</button>
     </div>
   {:else if loaded}
     {#if current && !query}
@@ -384,6 +386,9 @@
   }
   .empty .btn {
     margin-top: 8px;
+  }
+  .empty .second {
+    margin-top: 0;
   }
   .book {
     color: var(--accent);
