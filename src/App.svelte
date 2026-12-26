@@ -18,6 +18,7 @@
     reading = readId()
     finding = atFree()
   }}
+  onopenedfiles={() => (location.hash = '')}
   ondragover={(e) => e.preventDefault()}
   ondrop={(e) => e.preventDefault()}
 />

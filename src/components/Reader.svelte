@@ -2,6 +2,7 @@
   import { onMount, untrack } from 'svelte'
   import { Archive, ComicError } from '../lib/cbz'
   import { getComic, getFile, updateComic } from '../lib/db'
+  import { isFullScreen, toggleFullScreen } from '../lib/desktop'
   import { PageCache } from '../lib/pageCache'
   import { settings } from '../lib/settings.svelte'
   import { buildSpreads, sideToStep, spreadOf, turn } from '../lib/spreads'
@@ -150,12 +151,6 @@
     void (mode === 'scroll' ? strip : paged)?.zoomBy(f)
   }
 
-  function fullscreen() {
-    const root = document.documentElement
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else root.requestFullscreen?.().catch(() => {})
-  }
-
   function keydown(e: KeyboardEvent) {
     if (e.metaKey || e.ctrlKey || e.altKey || help) return
     const target = e.target as HTMLElement
@@ -163,7 +158,9 @@
     const onButton = !!target.closest('button')
     if (e.key === 'Escape') {
       if (document.fullscreenElement) return // the browser uses this one to leave full screen
-      if (thumbs) thumbs = false
+      e.preventDefault()
+      if (isFullScreen()) toggleFullScreen()
+      else if (thumbs) thumbs = false
       else if (theEnd) theEnd = false
       else onexit()
       return
@@ -186,7 +183,7 @@
       '=': () => zoomBy(1.2),
       '-': () => zoomBy(1 / 1.2),
       '0': () => zoomBy(null),
-      f: fullscreen,
+      f: toggleFullScreen,
       t: () => (thumbs = !thumbs),
       d: () => setMode(mode === 'spread' ? 'single' : 'spread'),
       s: () => setMode(mode === 'scroll' ? 'single' : 'scroll'),
@@ -302,7 +299,7 @@
         onside={side}
         onthumbs={() => (thumbs = !thumbs)}
         onhelp={() => (help = true)}
-        onfullscreen={fullscreen}
+        onfullscreen={toggleFullScreen}
         {onexit}
       />
     </div>

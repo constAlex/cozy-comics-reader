@@ -3,9 +3,10 @@
 </script>
 
 <script lang="ts">
-  import { tick } from 'svelte'
+  import { onDestroy, tick } from 'svelte'
   import { ComicError } from '../lib/cbz'
   import { listComics, removeComic, updateComic } from '../lib/db'
+  import { place, takeOpenedFiles } from '../lib/desktop'
   import { importComic } from '../lib/importComic'
   import { compareTitles } from '../lib/pages'
   import { settings } from '../lib/settings.svelte'
@@ -30,6 +31,9 @@
   let picker: HTMLInputElement
 
   let queue: File[] = []
+  let openWhenAdded: File | null = null
+  let gone = false
+  onDestroy(() => (gone = true))
   let noticeId = 0
 
   const shown = $derived.by(() => {
@@ -55,6 +59,7 @@
       loaded = true
       await tick()
       scrollTo(0, savedScroll)
+      await addOpened()
     })
     .catch(() => (loadError = true))
 
@@ -71,18 +76,32 @@
       const { name, size } = file
       importing = { name, share: 0, left: queue.length }
       try {
-        if (comics.some((c) => c.fileName === name && c.fileSize === size)) {
-          notify(`“${name}” is already on your shelf.`)
-          continue
-        }
-        await importComic(file, (share) => (importing = { name, share, left: queue.length }))
-        await refresh()
+        const known = comics.find((c) => c.fileName === name && c.fileSize === size)
+        const comic = known ?? (await importComic(file, (share) => (importing = { name, share, left: queue.length })))
+        if (!known) await refresh()
+        if (file === openWhenAdded && !gone) await open(comic)
+        else if (known) notify(`“${name}” is already on your shelf.`)
       } catch (e) {
         if (!(e instanceof ComicError)) console.error(e)
         notify(`“${name}” ${e instanceof ComicError ? e.message : 'could not be added.'}`)
       }
     }
     importing = null
+  }
+
+  /** One comic opened from Finder goes straight to reading; several are only added. */
+  async function addOpened() {
+    const opened = await takeOpenedFiles()
+    for (const { name, load } of opened) {
+      try {
+        const file = await load()
+        if (opened.length === 1) openWhenAdded = file
+        void add([file])
+      } catch (e) {
+        console.error(e)
+        notify(`“${name}” could not be read.`)
+      }
+    }
   }
 
   async function open(comic: Comic) {
@@ -108,6 +127,7 @@
 <svelte:head><title>Comics Reader</title></svelte:head>
 
 <svelte:window
+  onopenedfiles={() => loaded && addOpened()}
   ondragenter={(e) => hasFiles(e) && (dropping = true)}
   ondragleave={(e) => !e.relatedTarget && (dropping = false)}
   ondrop={(e) => {
@@ -173,13 +193,13 @@
   {#if loadError}
     <div class="empty">
       <h2>Your shelf can't be opened</h2>
-      <p>The browser is blocking storage for this page. Private windows often do this; try a normal window.</p>
+      <p>{place === 'app' ? 'Its storage did not answer. Quit the app and open it again.' : 'The browser is blocking storage for this page. Private windows often do this; try a normal window.'}</p>
     </div>
   {:else if loaded && !comics.length}
     <div class="empty">
       <span class="book"><Icon name="book" size={64} /></span>
       <h2>Your shelf is empty</h2>
-      <p>Drop .cbz or .cbr files anywhere on this page, or choose them from your Mac. They stay in this browser.</p>
+      <p>Drop .cbz or .cbr files anywhere on this page, or choose them from your Mac. They stay in this {place}.</p>
       <button class="btn primary" onclick={() => picker.click()}><Icon name="plus" size={17} /> Add comics</button>
       <button class="btn second" onclick={onfind}>Find free comics</button>
     </div>
@@ -216,7 +236,7 @@
 
 {#if removing}
   <Dialog title={`Remove “${removing.title}”?`} onclose={() => (removing = null)}>
-    <p>This removes the copy and your place in it from this browser. The original file on your Mac is not touched.</p>
+    <p>This removes the copy and your place in it from this {place}. The original file on your Mac is not touched.</p>
     <div class="actions">
       <button class="btn" onclick={() => (removing = null)}>Keep it</button>
       <button class="btn primary" onclick={() => removing && remove(removing)}>Remove</button>

@@ -1,5 +1,6 @@
 import { Archive, ComicError } from './cbz'
 import { addComic } from './db'
+import { place } from './desktop'
 import { readImageSize, shrink } from './imageSize'
 import { titleFromFileName } from './pages'
 import { isRar, rarToZip } from './rar'
@@ -50,9 +51,9 @@ export async function importComic(file: File, onProgress: (share: number) => voi
       await addComic(comic, packed, cover)
     } catch (e) {
       if (e instanceof DOMException && e.name === 'QuotaExceededError') {
-        throw new ComicError('did not fit: the browser has run out of storage. Remove a comic or free up disk space.')
+        throw new ComicError(`did not fit: the ${place} has run out of storage. Remove a comic or free up disk space.`)
       }
-      throw new ComicError('could not be saved in the browser.')
+      throw new ComicError(`could not be saved in the ${place}.`)
     }
     return comic
   } finally {
