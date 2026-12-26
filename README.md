@@ -1,6 +1,20 @@
 # Comics Reader
 
-A cozy reader for `.cbz` and `.cbr` comics, as a Mac app or in your browser. Your comics stay on your Mac.
+A cozy reader for `.cbz` and `.cbr` comics, on your Mac, iPad or in any browser. Your comics stay on your device.
+
+**[Open Comics Reader](https://constalex.github.io/cozy-comics-reader/)**, with nothing to install, or set it up on your
+[iPad](#use-it-on-an-ipad) or [Mac](#install-the-mac-app).
+
+## Use it on an iPad
+
+1. Open <https://constalex.github.io/cozy-comics-reader/> in Safari.
+2. Tap **Share**, then **Add to Home Screen**. Do this before adding comics: Safari and the Home Screen icon keep
+   separate libraries.
+3. Open **Comics** from the Home Screen while you are online. After that it also works offline.
+4. Tap **Add comics** and choose `.cbz` or `.cbr` files from the Files app.
+
+Swipe or tap the edges to turn pages, tap the middle to show or hide the controls, and pinch to zoom. Very large `.cbr`
+files may need more memory than an iPad has; convert those to `.cbz` first. Deleting the icon deletes its library.
 
 ## Install the Mac app
 
@@ -43,9 +57,9 @@ comics with a double-click, select one in Finder, press Cmd+I, choose Comics Rea
 **To update**, quit the app, run `git pull` in the code folder, repeat steps 2 and 3, and choose **Replace**. Your library is
 kept.
 
-## Or use it in the browser
+## Or run it yourself in the browser
 
-Get the code as in step 1. You need Node.js, but not Apple's tools.
+This gives you the same reader without relying on the website. Get the code as in step 1. You need Node.js, but not Apple's tools.
 
 Double-click **Comics Reader.command**. It builds the reader the first time.
 Your browser opens `http://localhost:4817`. Drop `.cbz` or `.cbr` files on the page to add them.
@@ -56,9 +70,9 @@ address bar. After the first visit it also opens without the launcher running.
 ## Your library
 
 - Added comics are copied into the app or browser. The original files are never changed.
-- The Mac app and each browser have their own separate library. They do not sync.
-- In a browser, the library belongs to the address `localhost:4817`, and clearing that browser's site data removes it.
-  Safari may clear it after a week without use unless the app is in the Dock.
+- The Mac app, the iPad and each browser have their own separate library. They do not sync.
+- In a browser, the library belongs to the address you opened, and clearing that browser's site data removes it.
+  Safari may clear it after a week without use unless the app is in the Dock or on the Home Screen.
 - A `.cbr` is repacked once when you add it, without changing the pictures, so reading is as fast as with `.cbz`.
 - Password-protected and multi-part archives do not work.
 
@@ -112,7 +126,8 @@ npm run samples  # writes sample comics to samples/
 
 [Svelte](https://svelte.dev), [zip.js](https://github.com/gildas-lormeau/zip.js) and
 [libarchive.js](https://github.com/nika-begiashvili/libarchivejs), which reads RAR files with
-[libarchive](https://www.libarchive.org). Each keeps its own open-source license.
+[libarchive](https://www.libarchive.org). Each keeps its own open-source license, listed in
+[licenses.txt](public/licenses.txt).
 
 ## License
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { canFullScreen } from '../lib/desktop'
   import type { Fit, Mode } from '../lib/types'
   import Icon, { type IconName } from './Icon.svelte'
   import Popover from './Popover.svelte'
@@ -94,7 +95,9 @@
     <ThemePicker />
   </Popover>
   <button class="icon-btn" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)" onclick={onhelp}><Icon name="help" /></button>
-  <button class="icon-btn" aria-label="Full screen" title="Full screen (F)" onclick={onfullscreen}><Icon name="full" /></button>
+  {#if canFullScreen}
+    <button class="icon-btn" aria-label="Full screen" title="Full screen (F)" onclick={onfullscreen}><Icon name="full" /></button>
+  {/if}
 </div>
 
 <div class="bar bottom">
@@ -130,13 +133,13 @@
     box-shadow: 0 8px 30px rgb(var(--shadow) / 0.28);
   }
   .top {
-    top: 12px;
-    left: 12px;
-    right: 12px;
+    top: calc(12px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
     z-index: 21;
   }
   .bottom {
-    bottom: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
     left: 50%;
     width: min(680px, calc(100% - 24px));
     transform: translateX(-50%);
@@ -173,6 +176,7 @@
   .seg button {
     flex: 1;
     display: grid;
+    place-content: center;
     justify-items: center;
     gap: 2px;
     padding: 6px 4px;
@@ -213,6 +217,11 @@
     flex: 1;
     min-width: 0;
     margin: 0 8px;
+  }
+  @media (pointer: coarse) {
+    .seg button {
+      min-height: 44px;
+    }
   }
   .count {
     color: var(--muted);

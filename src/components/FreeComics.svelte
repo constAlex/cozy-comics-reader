@@ -85,7 +85,7 @@
           A small list of public-domain and openly licensed comics. Open one, download its .cbz or .cbr file there, then add it
           to your shelf.
         </p>
-        <p>This page connects to archive.org for the list and cover pictures. What you type in the search stays on your Mac.</p>
+        <p>This page connects to archive.org for the list and cover pictures. What you type in the search stays on this device.</p>
         <button class="btn primary" onclick={connect} disabled={stage === 'loading'}>
           {stage === 'loading' ? 'Loading…' : 'Show free comics'}
         </button>

@@ -276,7 +276,8 @@
     <div
       class={['controls', { hidden: !showControls }]}
       role="presentation"
-      onpointerenter={() => (hovering = true)}
+      onpointerdown={wake}
+      onpointerenter={(e) => (hovering = e.pointerType === 'mouse')}
       onpointerleave={() => (hovering = false)}
       onfocusin={(e) => (focused = (e.target as HTMLElement).matches(':focus-visible'))}
       onfocusout={() => (focused = false)}
@@ -338,7 +339,7 @@
         <dd>{what}</dd>
       {/each}
     </dl>
-    <p class="tip">Click the left or right edge to turn the page, or the middle to show and hide the controls.</p>
+    <p class="tip">Click or tap the left or right edge to turn the page, or the middle to show and hide the controls. On a touch screen you can also swipe.</p>
   </Dialog>
 {/if}
 

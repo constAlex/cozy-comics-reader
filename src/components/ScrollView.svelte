@@ -158,6 +158,7 @@
   onscroll={report}
   onpointerdown={(e) => {
     if (e.button !== 0 || e.offsetX > view.clientWidth) return
+    if (!e.isPrimary) return void (press = null) // a second finger means a pinch
     press = { x: e.clientX, y: e.clientY, left: view.scrollLeft, top: view.scrollTop, moved: false }
     if (e.pointerType === 'mouse') view.setPointerCapture(e.pointerId)
   }}
@@ -202,6 +203,10 @@
     overflow-anchor: none;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
+    touch-action: pan-x pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   .strip {
     position: relative;

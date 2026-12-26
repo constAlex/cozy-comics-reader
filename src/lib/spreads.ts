@@ -28,3 +28,9 @@ export function turn(spreads: number[][], page: number, step: 1 | -1): number | 
 export function sideToStep(side: 'left' | 'right', rtl: boolean): 1 | -1 {
   return (side === 'right') !== rtl ? 1 : -1
 }
+
+/** The side a finger swipe asks for: dragging a page left brings in the one on the right. */
+export function swipeSide(dx: number, dy: number): 'left' | 'right' | null {
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return null
+  return dx < 0 ? 'right' : 'left'
+}

@@ -206,7 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUI
     panel.beginSheetModal(for: window) { completionHandler($0 == .OK ? panel.urls : nil) }
   }
 
-  /// Links out of the app open in the default browser.
+  /// Links out of the app open in the default browser, and the license list in a text editor.
   func webView(
     _ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for action: WKNavigationAction,
     windowFeatures: WKWindowFeatures
@@ -225,7 +225,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKUI
   }
 
   private func openOutside(_ url: URL?) {
-    if let url, url.scheme == "https" { NSWorkspace.shared.open(url) }
+    guard let url else { return }
+    if url.scheme == "https" {
+      NSWorkspace.shared.open(url)
+    } else if url.path == "/licenses.txt", let file = Bundle.main.url(forResource: "licenses", withExtension: "txt", subdirectory: "web") {
+      NSWorkspace.shared.open(file)
+    }
   }
 
   func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

@@ -8,8 +8,20 @@ type Bridge = {
 
 const bridge = (window as { webkit?: { messageHandlers?: { app?: Bridge } } }).webkit?.messageHandlers?.app
 
+/** Opened from the Home Screen of an iPad or iPhone. Only their browsers have `standalone`. */
+const onHomeScreen = (navigator as { standalone?: boolean }).standalone === true
+
 /** Where the library lives, for messages. */
-export const place = bridge ? 'app' : 'browser'
+export const place = bridge || onHomeScreen ? 'app' : 'browser'
+
+/** The Home Screen version already fills the screen. */
+export const canFullScreen = !!bridge || (document.fullscreenEnabled && !onHomeScreen)
+
+/**
+ * What the file picker offers. On touch devices anything can be picked, because
+ * iPads can grey out .cbz and .cbr files; the contents are checked when adding.
+ */
+export const pickable = navigator.maxTouchPoints > 1 ? undefined : '.cbz,.cbr'
 
 /** Takes the comics opened from Finder, the Dock or the File menu since the last call. */
 export async function takeOpenedFiles(): Promise<{ name: string; load: () => Promise<File> }[]> {

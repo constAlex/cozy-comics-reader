@@ -2,6 +2,7 @@
   import { tick, untrack } from 'svelte'
   import type { PageCache } from '../lib/pageCache'
   import { clampZoom, pinch } from '../lib/pinch'
+  import { swipeSide } from '../lib/spreads'
   import type { Fit, PageSize } from '../lib/types'
   import PageImage from './PageImage.svelte'
 
@@ -44,7 +45,8 @@
     const height = Math.floor(base * zoom)
     return { height, widths: ratios.map((r) => Math.floor(height * r)) }
   })
-  const pannable = $derived(layout.height > H || layout.widths.reduce((a, b) => a + b, 0) > W)
+  const wide = $derived(layout.widths.reduce((a, b) => a + b, 0) > W)
+  const pannable = $derived(wide || layout.height > H)
 
   const measured = $derived(W > 0 && H > 0)
 
@@ -98,6 +100,7 @@
 
   function down(e: PointerEvent) {
     if (e.button !== 0) return
+    if (!e.isPrimary) return void (press = null) // a second finger means a pinch
     press = { x: e.clientX, y: e.clientY, left: view.scrollLeft, top: view.scrollTop, moved: false }
     if (e.pointerType === 'mouse') view.setPointerCapture(e.pointerId)
   }
@@ -117,7 +120,13 @@
     const was = press
     press = null
     dragging = false
-    if (!was || was.moved) return
+    if (!was) return
+    if (was.moved) {
+      // On a page wider than the screen, a finger moves the page instead.
+      const s = e.pointerType !== 'mouse' && !wide ? swipeSide(e.clientX - was.x, e.clientY - was.y) : null
+      if (s) onside(s)
+      return
+    }
     const s = sideAt(e.clientX)
     if (s) onside(s)
     else onmiddle()
@@ -126,7 +135,7 @@
 
 <!-- Clicks and drags here have keyboard equivalents, handled in Reader. -->
 <div
-  class={['view', { grab: pannable && !side, side: !!side, dragging }]}
+  class={['view', { wide, grab: pannable && !side, side: !!side, dragging }]}
   bind:this={view}
   bind:offsetWidth={W}
   bind:offsetHeight={H}
@@ -156,6 +165,14 @@
     display: flex;
     overflow: auto;
     scrollbar-width: none;
+    /* Fingers scroll up and down; sideways is left for swiping, unless the page is wider than the screen. */
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .wide {
+    touch-action: pan-x pan-y;
   }
   .view::-webkit-scrollbar {
     display: none;

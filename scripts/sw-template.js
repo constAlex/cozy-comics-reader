@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return
   if (request.mode === 'navigate') {
     // Prefer the running server so updates show up; fall back to the saved copy.
-    event.respondWith(fetch(request).catch(() => caches.match('/')))
+    event.respondWith(fetch(request).catch(() => caches.match('./')))
   } else {
     event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)))
   }

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { comparePaths, isPage, titleFromFileName } from '../src/lib/pages'
 import { sizeFromHeader } from '../src/lib/imageSize'
-import { buildSpreads, sideToStep, spreadOf, turn } from '../src/lib/spreads'
+import { buildSpreads, sideToStep, spreadOf, swipeSide, turn } from '../src/lib/spreads'
 
 const P = { w: 2, h: 3 }
 const L = { w: 3, h: 2 }
@@ -58,4 +58,16 @@ test('reads JPEG size past other segments', () => {
   const jpeg = [0xff, 0xd8, 0xff, 0xe0, 0, 4, 1, 1, 0xff, 0xc2, 0, 17, 8, 0x03, 0x20, 0x02, 0x58, 3, 0, 0, 0]
   expect(sizeFromHeader(new Uint8Array(jpeg))).toEqual({ w: 600, h: 800 })
   expect(sizeFromHeader(new Uint8Array([1, 2, 3]))).toBeNull()
+})
+
+test('a swipe brings in the page from the side it uncovers', () => {
+  expect(swipeSide(-120, 10)).toBe('right')
+  expect(swipeSide(120, -10)).toBe('left')
+  expect(sideToStep(swipeSide(-120, 0)!, true)).toBe(-1)
+})
+
+test('short, vertical and slanted moves are not swipes', () => {
+  expect(swipeSide(-30, 0)).toBeNull()
+  expect(swipeSide(20, 200)).toBeNull()
+  expect(swipeSide(-100, 90)).toBeNull()
 })

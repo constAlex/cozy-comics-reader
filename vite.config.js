@@ -16,13 +16,14 @@ function offline() {
       for (const f of publicFiles) hash.update(readFileSync(`public/${f}`))
       const source = readFileSync('scripts/sw-template.js', 'utf8')
         .replace('__VERSION__', hash.digest('hex').slice(0, 12))
-        .replace('__FILES__', JSON.stringify(['/', ...files.map((f) => `/${f}`)]))
+        .replace('__FILES__', JSON.stringify(['./', ...files]))
       this.emitFile({ type: 'asset', fileName: 'sw.js', source })
     },
   }
 }
 
 export default defineConfig({
+  base: './', // the same build works at a site's root, in a folder (GitHub Pages) and in the Mac app
   plugins: [svelte(), offline()],
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['libarchive.js'] }, // keeps its .wasm file findable in dev

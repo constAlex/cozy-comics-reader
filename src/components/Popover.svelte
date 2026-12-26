@@ -57,7 +57,7 @@
     z-index: 30;
     width: 304px;
     max-width: calc(100vw - 24px);
-    max-height: calc(100vh - 84px);
+    max-height: calc(100dvh - 84px);
     overflow-y: auto;
     padding: 16px;
     border: 1px solid var(--line);

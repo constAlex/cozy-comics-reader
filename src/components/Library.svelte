@@ -6,7 +6,7 @@
   import { onDestroy, tick } from 'svelte'
   import { ComicError } from '../lib/cbz'
   import { listComics, removeComic, updateComic } from '../lib/db'
-  import { place, takeOpenedFiles } from '../lib/desktop'
+  import { pickable, place, takeOpenedFiles } from '../lib/desktop'
   import { importComic } from '../lib/importComic'
   import { compareTitles } from '../lib/pages'
   import { settings } from '../lib/settings.svelte'
@@ -139,7 +139,7 @@
 <input
   bind:this={picker}
   type="file"
-  accept=".cbz,.cbr"
+  accept={pickable}
   multiple
   hidden
   onchange={() => {
@@ -199,7 +199,7 @@
     <div class="empty">
       <span class="book"><Icon name="book" size={64} /></span>
       <h2>Your shelf is empty</h2>
-      <p>Drop .cbz or .cbr files anywhere on this page, or choose them from your Mac. They stay in this {place}.</p>
+      <p>Drop .cbz or .cbr files anywhere on this page, or choose them from this device. They stay in this {place}.</p>
       <button class="btn primary" onclick={() => picker.click()}><Icon name="plus" size={17} /> Add comics</button>
       <button class="btn second" onclick={onfind}>Find free comics</button>
     </div>
@@ -228,6 +228,10 @@
       <p class="none">No comics match “{query}”.</p>
     {/if}
   {/if}
+
+  {#if loaded}
+    <footer><a href="licenses.txt" target="_blank">Open-source licenses</a></footer>
+  {/if}
 </div>
 
 {#if dropping}
@@ -236,7 +240,7 @@
 
 {#if removing}
   <Dialog title={`Remove “${removing.title}”?`} onclose={() => (removing = null)}>
-    <p>This removes the copy and your place in it from this {place}. The original file on your Mac is not touched.</p>
+    <p>This removes the copy and your place in it from this {place}. The original file is not touched.</p>
     <div class="actions">
       <button class="btn" onclick={() => (removing = null)}>Keep it</button>
       <button class="btn primary" onclick={() => removing && remove(removing)}>Remove</button>
@@ -388,6 +392,14 @@
     row-gap: 40px;
     overflow-x: clip;
     padding-top: 8px;
+  }
+  footer {
+    margin-top: 72px;
+    text-align: center;
+    font-size: 13px;
+  }
+  footer a {
+    color: var(--muted);
   }
   .empty {
     display: grid;

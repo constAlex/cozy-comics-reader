@@ -20,7 +20,7 @@
   dialog {
     outline: 0;
     width: min(440px, calc(100vw - 32px));
-    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
     padding: 0;
     border: 1px solid var(--line);
     border-radius: 16px;

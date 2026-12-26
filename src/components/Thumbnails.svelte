@@ -77,6 +77,7 @@
   aside {
     position: absolute;
     inset: 0 auto 0 0;
+    padding: env(safe-area-inset-top) 0 0 env(safe-area-inset-left);
     z-index: 40;
     display: flex;
     flex-direction: column;
